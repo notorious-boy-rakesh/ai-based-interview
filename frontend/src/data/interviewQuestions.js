@@ -1,0 +1,135 @@
+export const INTERVIEW_QUESTION_BANK = {
+  Technical: {
+    'Data Structures & Algorithms': [
+      {
+        id: 'int-t-1',
+        difficulty: 'Beginner',
+        question: 'Explain how a Hash Table handles collisions and compare Separate Chaining with Open Addressing.',
+        followUp: 'What happens to lookup time complexity as load factor approaches 1.0?',
+        expectedKeywords: ['hash', 'collision', 'bucket', 'chaining', 'linked list', 'probing', 'load factor', 'o(1)'],
+      },
+      {
+        id: 'int-t-2',
+        difficulty: 'Intermediate',
+        question: 'How would you detect a cycle in a singly linked list in O(1) extra space, and how do you find the cycle entry node?',
+        followUp: 'Why does resetting one pointer to head after meeting guarantee finding the entry node?',
+        expectedKeywords: ['floyd', 'slow', 'fast', 'pointer', 'head', 'meet', 'cycle', 'o(1)'],
+      },
+      {
+        id: 'int-t-3',
+        difficulty: 'Advanced',
+        question: 'Compare Dijkstra’s algorithm and Bellman-Ford for shortest paths. When does each fail or become suboptimal?',
+        followUp: 'How does using a priority queue change Dijkstra’s time complexity?',
+        expectedKeywords: ['negative', 'edge', 'greedy', 'priority queue', 'heap', 'relax', 'v log v', 'cycle'],
+      },
+      {
+        id: 'int-t-4',
+        difficulty: 'Intermediate',
+        question: 'When would you choose a Trie over a HashMap for string lookups?',
+        followUp: 'How can memory overhead in a Trie be reduced?',
+        expectedKeywords: ['prefix', 'autocomplete', 'radix', 'lexicographical', 'shared', 'memory', 'hash'],
+      },
+      {
+        id: 'int-t-5',
+        difficulty: 'Beginner',
+        question: 'What is the difference between BFS and DFS, and which data structures power each?',
+        followUp: 'Which one guarantees the shortest path in an unweighted graph?',
+        expectedKeywords: ['queue', 'stack', 'recursion', 'shortest', 'level', 'depth', 'unweighted'],
+      },
+    ],
+    'Backend & System Design': [
+      {
+        id: 'int-b-1',
+        difficulty: 'Beginner',
+        question: 'What are ACID properties in relational databases and why is Isolation critical under concurrency?',
+        followUp: 'Explain dirty reads vs phantom reads.',
+        expectedKeywords: ['atomicity', 'consistency', 'isolation', 'durability', 'transaction', 'rollback', 'lock'],
+      },
+      {
+        id: 'int-b-2',
+        difficulty: 'Intermediate',
+        question: 'How does caching (like Redis) improve API latency, and what cache invalidation strategies do you know?',
+        followUp: 'How do you prevent a cache stampede when a popular key expires?',
+        expectedKeywords: ['ttl', 'write-through', 'cache-aside', 'eviction', 'lru', 'invalidation', 'stale'],
+      },
+      {
+        id: 'int-b-3',
+        difficulty: 'Advanced',
+        question: 'Design a rate limiter for an API gateway. Which algorithms would you consider and why?',
+        followUp: 'How do you handle distributed rate limiting across multiple API instances?',
+        expectedKeywords: ['token bucket', 'sliding window', 'redis', 'atomic', 'burst', '429', 'distributed'],
+      },
+      {
+        id: 'int-b-4',
+        difficulty: 'Intermediate',
+        question: 'Explain database indexing with B+ Trees. When can adding too many indexes hurt performance?',
+        followUp: 'What is a covering index?',
+        expectedKeywords: ['b+ tree', 'read', 'write', 'insert', 'update', 'leaf', 'range', 'overhead'],
+      },
+    ],
+  },
+  HR: {
+    'Behavioral & Leadership': [
+      {
+        id: 'int-h-1',
+        difficulty: 'Beginner',
+        question: 'Tell me about a challenging technical problem you solved recently. What was your approach and outcome?',
+        followUp: 'What would you do differently if you faced that problem again?',
+        expectedKeywords: ['situation', 'task', 'action', 'result', 'debug', 'root cause', 'impact', 'learned'],
+      },
+      {
+        id: 'int-h-2',
+        difficulty: 'Intermediate',
+        question: 'Describe a time you disagreed with a teammate on an implementation choice. How did you resolve it?',
+        followUp: 'How do you ensure disagreements stay constructive?',
+        expectedKeywords: ['listen', 'tradeoff', 'data', 'prototype', 'compromise', 'team', 'respect', 'outcome'],
+      },
+      {
+        id: 'int-h-3',
+        difficulty: 'Beginner',
+        question: 'Why are you interested in a software engineering role, and what kind of engineering culture brings out your best work?',
+        followUp: 'Where do you want to grow technically over the next 12 months?',
+        expectedKeywords: ['ownership', 'learning', 'feedback', 'impact', 'collaboration', 'scale', 'growth'],
+      },
+      {
+        id: 'int-h-4',
+        difficulty: 'Advanced',
+        question: 'Tell me about a time you missed a deadline or shipped a bug. How did you communicate and remediate it?',
+        followUp: 'What systemic safeguard did you add afterward?',
+        expectedKeywords: ['accountability', 'communicate', 'fix', 'postmortem', 'test', 'prevent', 'transparent'],
+      },
+    ],
+  },
+  'Resume-Based': {
+    'Projects & Experience': [
+      {
+        id: 'int-r-1',
+        difficulty: 'Beginner',
+        question: 'Walk me through the most complex project on your resume. What architecture decisions did you personally own?',
+        followUp: 'What was the hardest bottleneck you ran into during development?',
+        expectedKeywords: ['architecture', 'frontend', 'backend', 'database', 'api', 'bottleneck', 'metric', 'deployed'],
+      },
+      {
+        id: 'int-r-2',
+        difficulty: 'Intermediate',
+        question: 'How did you validate correctness, edge cases, and security in your flagship project?',
+        followUp: 'If traffic grew 100x tomorrow, which component of your project would break first?',
+        expectedKeywords: ['validation', 'testing', 'auth', 'scale', 'database', 'cache', 'error', 'monitoring'],
+      },
+      {
+        id: 'int-r-3',
+        difficulty: 'Intermediate',
+        question: 'Why did you choose your specific tech stack over alternatives for your main project?',
+        followUp: 'What trade-offs did that stack introduce?',
+        expectedKeywords: ['tradeoff', 'performance', 'ecosystem', 'typescript', 'react', 'sql', 'latency'],
+      },
+      {
+        id: 'int-r-4',
+        difficulty: 'Advanced',
+        question: 'If you had two more weeks to harden your resume project for production, what three engineering upgrades would you ship first?',
+        followUp: 'How would you measure the success of those upgrades?',
+        expectedKeywords: ['observability', 'ci/cd', 'testing', 'security', 'caching', 'latency', 'metrics'],
+      },
+    ],
+  },
+};
