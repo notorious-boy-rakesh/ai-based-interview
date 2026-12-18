@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Light Theme Default: Buttercream × Pistachio × Acid Lime */
+:root {
+  --bg-canvas: 248 245 233;      /* #F8F5E9 Buttercream */
+  --bg-secondary: 232 240 201;   /* #E8F0C9 Pistachio */
+  --bg-elevated: 255 253 245;    /* #FFFDF5 Warm Ivory */
+  --accent-fill: 221 244 119;    /* #DDF477 Acid Lime */
+  --accent-text: 56 80 18;       /* #385012 Deep Olive Ink */
+  --on-accent: 26 32 20;         /* #1A2014 Crisp Dark Ink */
+  --secondary-accent: 196 108 69;/* #C46C45 Warm Terracotta / Peach-Copper */
+  --text-primary: 27 33 23;      /* #1B2117 Espresso Olive */
+  --support-moss: 201 229 182;   /* #C9E5B6 Soft Green */
+  --text-muted: 78 88 70;        /* #4E5846 Muted Sage */
+  --border-line: 208 216 178;    /* #D0D8B2 Organic Sage Border */
+  --soft-green: 201 229 182;     /* #C9E5B6 */
+  --warm-yellow: 245 221 170;    /* #F5DDAA */
+  --peach-accent: 245 200 174;   /* #F5C8AE */
+  --status-success: 45 112 62;   /* #2D703E */
+  --status-error: 184 74 49;     /* #B84A31 */
+  --status-warning: 158 103 20;  /* #9E6714 */
+}
+
+/* Dark Theme: Carbon × Acid × Copper */
+.dark {
+  --bg-canvas: 21 23 20;         /* #151714 Carbon Black */
+  --bg-secondary: 32 36 33;      /* #202421 Deep Charcoal */
+  --bg-elevated: 41 45 40;       /* #292D28 Elevated Charcoal */
+  --accent-fill: 213 243 106;    /* #D5F36A Acid Citron */
+  --accent-text: 213 243 106;    /* #D5F36A Acid Citron */
+  --on-accent: 21 23 20;         /* #151714 Carbon Black */
+  --secondary-accent: 199 123 85;/* #C77B55 Burnished Copper */
+  --text-primary: 234 231 222;   /* #EAE7DE Warm Chalk */
+  --support-moss: 82 104 90;     /* #52685A Muted Moss */
+  --text-muted: 167 173 163;     /* #A7ADA3 Soft Ash */
+  --border-line: 55 61 54;       /* #373D36 Border Grey */
+  --soft-green: 82 104 90;       /* #52685A */
+  --warm-yellow: 228 183 107;    /* #E4B76B */
+  --peach-accent: 199 123 85;    /* #C77B55 */
+  --status-success: 183 215 168; /* #B7D7A8 */
+  --status-error: 217 130 98;    /* #D98262 */
+  --status-warning: 228 183 107; /* #E4B76B */
+}
+
+@layer base {
+  html {
+    background-color: rgb(var(--bg-canvas));
+    color: rgb(var(--text-primary));
+    font-family: 'DM Sans', system-ui, sans-serif;
+    scroll-behavior: smooth;
+    transition: background-color 220ms ease, color 220ms ease;
+  }
+
+  body {
+    background-color: rgb(var(--bg-canvas));
+    color: rgb(var(--text-primary));
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  code,
+  pre,
+  .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  *:focus-visible {
+    outline: 2px solid rgb(var(--accent-text));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .editorial-grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(var(--border-line) / 0.32) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(var(--border-line) / 0.32) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--bg-canvas));
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border-line));
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--text-muted));
+}
