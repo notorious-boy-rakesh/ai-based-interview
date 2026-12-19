@@ -182,16 +182,17 @@ test.describe('AI-Based Interview Preparation System E2E', () => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
 
-    const stage = page.getByLabel('Interactive 3D neural brain with revolving preparation concepts');
+    const stage = page.getByRole('region', { name: /Interactive 3D neural brain with revolving preparation concepts/i });
     await expect(stage).toBeVisible();
-    await expect(page.getByText('DSA & Coding').first()).toBeVisible();
+    await expect(stage.locator('canvas')).toBeVisible();
+    await expect(page.getByText('DSA & Coding').first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByText('SQL Queries').first()).toBeVisible();
     await expect(page.getByText('AI Interview').first()).toBeVisible();
 
     await page.getByRole('button', { name: /Switch to dark theme/i }).click();
     await expect(page.locator('html')).toHaveClass(/dark/);
     await expect(stage).toBeVisible();
-    await expect(page.getByText('DSA & Coding').first()).toBeVisible();
+    await expect(page.getByText('DSA & Coding').first()).toBeVisible({ timeout: 10000 });
     await expect(page.getByText('Resume ATS').first()).toBeVisible();
 
     expect(consoleErrors).toEqual([]);

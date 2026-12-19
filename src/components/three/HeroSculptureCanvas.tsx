@@ -28,8 +28,8 @@ interface OrbitTrackConfig {
 const ORBIT_TRACKS: OrbitTrackConfig[] = [
   {
     id: 'orbit-primary',
-    radius: 2.02,
-    tubeRadius: 0.025,
+    radius: 1.86,
+    tubeRadius: 0.024,
     tilt: [0.42, 0.22, 0.24],
     speed: 0.42,
     tone: 'primary',
@@ -40,8 +40,8 @@ const ORBIT_TRACKS: OrbitTrackConfig[] = [
   },
   {
     id: 'orbit-secondary',
-    radius: 2.26,
-    tubeRadius: 0.024,
+    radius: 2.04,
+    tubeRadius: 0.023,
     tilt: [-0.46, -0.28, -0.34],
     speed: -0.34,
     tone: 'secondary',
@@ -52,8 +52,8 @@ const ORBIT_TRACKS: OrbitTrackConfig[] = [
   },
   {
     id: 'orbit-tertiary',
-    radius: 1.82,
-    tubeRadius: 0.021,
+    radius: 1.66,
+    tubeRadius: 0.02,
     tilt: [1.04, 0.14, -0.2],
     speed: 0.28,
     tone: 'tertiary',
@@ -71,54 +71,65 @@ const HEMISPHERE_LOBES: Array<{
   rot?: [number, number, number];
 }> = [
   // Frontal lobe (forward)
-  { pos: [0.3, 0.08, 0.42], scale: [0.34, 0.38, 0.44], rot: [0.18, -0.15, 0] },
+  { pos: [0.27, 0.08, 0.38], scale: [0.3, 0.34, 0.39], rot: [0.18, -0.15, 0] },
   // Superior frontal / motor ridge
-  { pos: [0.27, 0.36, 0.16], scale: [0.31, 0.3, 0.38], rot: [0.05, 0, -0.14] },
+  { pos: [0.24, 0.32, 0.14], scale: [0.28, 0.26, 0.34], rot: [0.05, 0, -0.14] },
   // Parietal dome (upper mid-back)
-  { pos: [0.33, 0.34, -0.22], scale: [0.36, 0.34, 0.42], rot: [-0.15, 0.1, -0.12] },
+  { pos: [0.3, 0.3, -0.2], scale: [0.32, 0.3, 0.38], rot: [-0.15, 0.1, -0.12] },
   // Temporal bulge (outer lower mid)
-  { pos: [0.46, -0.09, 0.04], scale: [0.28, 0.24, 0.44], rot: [0.12, 0.12, 0.18] },
+  { pos: [0.41, -0.08, 0.04], scale: [0.25, 0.21, 0.39], rot: [0.12, 0.12, 0.18] },
   // Occipital pole (posterior)
-  { pos: [0.26, 0.04, -0.54], scale: [0.3, 0.31, 0.34], rot: [-0.22, 0.18, 0] },
+  { pos: [0.24, 0.04, -0.49], scale: [0.27, 0.28, 0.3], rot: [-0.22, 0.18, 0] },
   // Prefrontal cap
-  { pos: [0.2, -0.08, 0.64], scale: [0.23, 0.24, 0.24], rot: [0.25, -0.1, 0] },
+  { pos: [0.18, -0.07, 0.58], scale: [0.2, 0.21, 0.21], rot: [0.25, -0.1, 0] },
 ];
 
 const SYNAPSE_NODES: Array<[number, number, number]> = [
-  [-0.56, 0.28, 0.38],
-  [0.56, 0.28, 0.38],
-  [-0.64, 0.38, -0.12],
-  [0.64, 0.38, -0.12],
-  [-0.72, -0.05, 0.08],
-  [0.72, -0.05, 0.08],
-  [-0.48, 0.12, -0.68],
-  [0.48, 0.12, -0.68],
-  [-0.36, 0.56, 0.05],
-  [0.36, 0.56, 0.05],
+  [-0.5, 0.26, 0.34],
+  [0.5, 0.26, 0.34],
+  [-0.58, 0.34, -0.1],
+  [0.58, 0.34, -0.1],
+  [-0.64, -0.05, 0.08],
+  [0.64, -0.05, 0.08],
+  [-0.44, 0.1, -0.62],
+  [0.44, 0.1, -0.62],
+  [-0.32, 0.5, 0.04],
+  [0.32, 0.5, 0.04],
 ];
 
 function createCorticalAssets() {
-  // Three winding cortical fold ribbons per hemisphere (mirrored L & R)
+  // Four winding cortical fold ribbons per hemisphere sitting cleanly on the outer surface
   const basePaths: Array<Array<[number, number, number]>> = [
+    // Dorsal frontal-parietal gyri ridge
     [
-      [0.14, 0.34, 0.66],
-      [0.42, 0.44, 0.38],
-      [0.56, 0.48, 0.04],
-      [0.48, 0.44, -0.34],
-      [0.2, 0.24, -0.64],
+      [0.14, 0.32, 0.6],
+      [0.32, 0.48, 0.34],
+      [0.42, 0.55, 0.02],
+      [0.4, 0.48, -0.34],
+      [0.2, 0.28, -0.58],
     ],
+    // Upper lateral winding sulcus
     [
-      [0.28, 0.05, 0.72],
-      [0.58, 0.16, 0.44],
-      [0.7, 0.18, 0.04],
-      [0.62, 0.12, -0.38],
-      [0.34, -0.02, -0.66],
+      [0.22, 0.14, 0.68],
+      [0.48, 0.3, 0.44],
+      [0.6, 0.32, 0.08],
+      [0.58, 0.26, -0.32],
+      [0.36, 0.12, -0.64],
     ],
+    // Mid lateral / Sylvian convolution wave
     [
-      [0.24, -0.18, 0.54],
-      [0.56, -0.18, 0.24],
-      [0.68, -0.1, -0.1],
-      [0.54, -0.16, -0.44],
+      [0.26, -0.04, 0.68],
+      [0.54, 0.08, 0.38],
+      [0.65, 0.02, 0.04],
+      [0.58, 0.08, -0.34],
+      [0.34, -0.04, -0.62],
+    ],
+    // Temporal lower gyrus loop
+    [
+      [0.24, -0.2, 0.46],
+      [0.52, -0.18, 0.18],
+      [0.62, -0.14, -0.1],
+      [0.48, -0.2, -0.38],
     ],
   ];
 
@@ -128,7 +139,7 @@ function createCorticalAssets() {
       const curve = new THREE.CatmullRomCurve3(
         pts.map(([x, y, z]) => new THREE.Vector3(x * side, y, z))
       );
-      gyriGeometries.push(new THREE.TubeGeometry(curve, 36, 0.026, 10, false));
+      gyriGeometries.push(new THREE.TubeGeometry(curve, 40, 0.042, 12, false));
     }
   }
 
@@ -392,10 +403,10 @@ function OrbitingConceptSatellite({
       nodeRef.current.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
       if (badgeRef.current) {
         nodeRef.current.getWorldPosition(worldPos);
-        // Subtle depth cue so front concepts appear sharper than back concepts
-        const depthFactor = THREE.MathUtils.clamp((worldPos.z + radius) / (radius * 2), 0.52, 1);
+        // Subtle depth cue so front concepts appear slightly larger than back concepts
+        const depthFactor = THREE.MathUtils.clamp((worldPos.z + radius) / (radius * 2), 0.76, 1);
         badgeRef.current.style.opacity = String(depthFactor.toFixed(2));
-        badgeRef.current.style.transform = `scale(${(0.86 + depthFactor * 0.14).toFixed(3)})`;
+        badgeRef.current.style.transform = `scale(${(0.88 + depthFactor * 0.12).toFixed(3)})`;
       }
     }
     if (!reduced && meshRef.current) {
@@ -612,12 +623,13 @@ export function HeroSculptureCanvas({ mode = 'architecture' }: { mode?: HeroScul
 
   return (
     <div
+      role="region"
       className="h-full w-full cursor-grab active:cursor-grabbing"
       aria-label="Interactive 3D neural brain with revolving preparation concepts"
     >
       <Canvas
         dpr={[1, 1.5]}
-        camera={{ position: [0, 0.25, 6.25], fov: 42 }}
+        camera={{ position: [0, 0.2, 6.7], fov: 42 }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <ambientLight intensity={isLight ? 1.25 : 0.95} color={isLight ? '#FFFDF8' : '#FFF7F2'} />
