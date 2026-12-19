@@ -160,7 +160,7 @@ export function InterviewSessionPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-5">
+    <div className="space-y-5">
       <SimulationNotice
         label="Simulated Conversation"
         message="Interviewer prompts and turn-by-turn evaluations use local heuristics — not live Gemini API streaming."
@@ -185,87 +185,131 @@ export function InterviewSessionPage() {
         </div>
       </Panel>
 
-      {/* Conversation History */}
-      <Panel className="space-y-4 min-h-[380px] max-h-[520px] overflow-y-auto">
-        <AnimatePresence initial={false}>
-          {turns.map((t) => (
-            <motion.div
-              key={t.id}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className={`rounded p-4 border text-sm space-y-1.5 ${
-                t.sender === 'interviewer'
-                  ? 'border-bordergrey bg-carbon mr-6'
-                  : t.sender === 'candidate'
-                  ? 'border-acidtext/45 dark:border-acid/40 bg-acid/25 dark:bg-acid/5 ml-6'
-                  : 'border-copper/40 bg-copper/10 mr-6'
-              }`}
-            >
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
-                <span className={t.sender === 'candidate' ? 'text-acidtext' : t.sender === 'feedback' ? 'text-copper' : 'text-ash'}>
-                  {t.sender === 'interviewer'
-                    ? 'Interviewer Prompt'
-                    : t.sender === 'candidate'
-                    ? 'Candidate Response'
-                    : 'Simulated Turn Feedback'}
-                </span>
-                {t.score !== undefined && <Badge tone="acid">Score {t.score}%</Badge>}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-8 space-y-5">
+          {/* Conversation History */}
+          <Panel className="space-y-4 min-h-[380px] max-h-[520px] overflow-y-auto">
+            <AnimatePresence initial={false}>
+              {turns.map((t) => (
+                <motion.div
+                  key={t.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  className={`rounded p-4 border text-sm space-y-1.5 ${
+                    t.sender === 'interviewer'
+                      ? 'border-bordergrey bg-carbon mr-6'
+                      : t.sender === 'candidate'
+                      ? 'border-acidtext/45 dark:border-acid/40 bg-acid/25 dark:bg-acid/5 ml-6'
+                      : 'border-copper/40 bg-copper/10 mr-6'
+                  }`}
+                >
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+                    <span className={t.sender === 'candidate' ? 'text-acidtext' : t.sender === 'feedback' ? 'text-copper' : 'text-ash'}>
+                      {t.sender === 'interviewer'
+                        ? 'Interviewer Prompt'
+                        : t.sender === 'candidate'
+                        ? 'Candidate Response'
+                        : 'Simulated Turn Feedback'}
+                    </span>
+                    {t.score !== undefined && <Badge tone="acid">Score {t.score}%</Badge>}
+                  </div>
+                  <p className="text-chalk leading-relaxed">{t.text}</p>
+                  {t.followUp && (
+                    <p className="text-xs text-copper pt-1">
+                      <span className="font-mono uppercase text-[10px] mr-1">Follow-up to consider:</span>
+                      {t.followUp}
+                    </p>
+                  )}
+                </motion.div>
+              ))}
+            </AnimatePresence>
+
+            {typing && (
+              <div className="inline-flex items-center gap-2 rounded border border-bordergrey bg-carbon px-3.5 py-2 font-mono text-xs text-ash">
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-acidtext" />
+                <span>Evaluating response...</span>
               </div>
-              <p className="text-chalk leading-relaxed">{t.text}</p>
-              {t.followUp && (
-                <p className="text-xs text-copper pt-1">
-                  <span className="font-mono uppercase text-[10px] mr-1">Follow-up to consider:</span>
-                  {t.followUp}
+            )}
+          </Panel>
+
+          {/* Response Input */}
+          <Panel padding="p-4" className="space-y-3">
+            {isCompletedAll ? (
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <p className="text-sm text-chalk">
+                  All {questions.length} interview prompts have been answered. Generate your feedback report now.
                 </p>
-              )}
-            </motion.div>
-          ))}
-        </AnimatePresence>
+                <Button variant="acid" size="lg" loading={finalizing} onClick={handleComplete}>
+                  Generate Feedback Report
+                </Button>
+              </div>
+            ) : (
+              <>
+                <label htmlFor="candidate-response" className="block font-mono text-[11px] uppercase tracking-wider text-ash">
+                  Your Response
+                </label>
+                <textarea
+                  id="candidate-response"
+                  rows={4}
+                  value={draft}
+                  onChange={(e) => setDraft(e.target.value)}
+                  placeholder="Articulate your reasoning clearly, covering core mechanism, complexity/trade-offs, and an example..."
+                  className="w-full rounded bg-carbon border border-bordergrey p-3 text-sm text-chalk placeholder:text-ash/50 focus:border-acid"
+                />
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs text-ash">
+                    {draft.trim().split(/\s+/).filter(Boolean).length} words
+                  </span>
+                  <Button variant="acid" leftIcon={<Send className="h-4 w-4" />} onClick={handleSendAnswer} loading={typing}>
+                    Submit Answer
+                  </Button>
+                </div>
+              </>
+            )}
+          </Panel>
+        </div>
 
-        {typing && (
-          <div className="inline-flex items-center gap-2 rounded border border-bordergrey bg-carbon px-3.5 py-2 font-mono text-xs text-ash">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-acidtext" />
-            <span>Evaluating response...</span>
-          </div>
-        )}
-      </Panel>
-
-      {/* Response Input */}
-      <Panel padding="p-4" className="space-y-3">
-        {isCompletedAll ? (
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-sm text-chalk">
-              All {questions.length} interview prompts have been answered. Generate your feedback report now.
+        {/* Right Session Tracker & Rubric Sidebar */}
+        <div className="lg:col-span-4 space-y-4">
+          <Panel surface="elevated" className="space-y-3">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-copper">
+              Question Progress
             </p>
-            <Button variant="acid" size="lg" loading={finalizing} onClick={handleComplete}>
-              Generate Feedback Report
-            </Button>
-          </div>
-        ) : (
-          <>
-            <label htmlFor="candidate-response" className="block font-mono text-[11px] uppercase tracking-wider text-ash">
-              Your Response
-            </label>
-            <textarea
-              id="candidate-response"
-              rows={4}
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="Articulate your reasoning clearly, covering core mechanism, complexity/trade-offs, and an example..."
-              className="w-full rounded bg-carbon border border-bordergrey p-3 text-sm text-chalk placeholder:text-ash/50 focus:border-acid"
-            />
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-xs text-ash">
-                {draft.trim().split(/\s+/).filter(Boolean).length} words
-              </span>
-              <Button variant="acid" leftIcon={<Send className="h-4 w-4" />} onClick={handleSendAnswer} loading={typing}>
-                Submit Answer
-              </Button>
+            <div className="space-y-2">
+              {questions.map((q, idx) => {
+                const answered = Boolean(answersMap[q.id]);
+                const active = idx === qIndex && !isCompletedAll;
+                return (
+                  <div
+                    key={q.id}
+                    className={`rounded border p-2.5 text-xs flex items-center justify-between gap-2 ${
+                      active
+                        ? 'border-acidtext bg-acid/25 dark:bg-acid/10 text-chalk'
+                        : 'border-bordergrey bg-carbon text-ash'
+                    }`}
+                  >
+                    <span className="truncate font-medium">Q{idx + 1}. {q.question}</span>
+                    <Badge tone={answered ? 'success' : active ? 'acid' : 'neutral'}>
+                      {answered ? 'Done' : active ? 'Active' : 'Queue'}
+                    </Badge>
+                  </div>
+                );
+              })}
             </div>
-          </>
-        )}
-      </Panel>
+          </Panel>
+
+          <Panel surface="charcoal" className="space-y-2.5 text-xs text-ash">
+            <p className="font-mono text-[10px] uppercase tracking-wider text-acidtext">
+              Scoring Axes Evaluated
+            </p>
+            <p><strong className="text-chalk">Technical Accuracy:</strong> Domain mechanisms & terminology</p>
+            <p><strong className="text-chalk">Relevance:</strong> Direct alignment with prompt scope</p>
+            <p><strong className="text-chalk">Communication:</strong> Concise multi-sentence clarity</p>
+            <p><strong className="text-chalk">Confidence:</strong> Structured ownership & trade-offs</p>
+          </Panel>
+        </div>
+      </div>
 
       <ConfirmDialog
         open={confirmEnd}

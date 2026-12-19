@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Award, CheckCircle2, FileText, MessageSquare, Sparkles } from 'lucide-react';
+import { ArrowRight, Award, Bell, CheckCircle2, FileText, MessageSquare, Sparkles } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthContext';
 import { ModuleComparisonBarChart, TrendLineChart } from '@/components/charts/CarbonCharts';
 import { AnimatedCounter, AnimatedProgressBar, EditorialReveal, TiltSurface } from '@/components/motion/AnimatedPrimitives';
@@ -10,13 +10,18 @@ import { Button } from '@/components/ui/Button';
 import { Panel, SectionHeading } from '@/components/ui/Panel';
 import { ErrorState, WorkspaceSkeleton } from '@/components/ui/States';
 import { analyticsService } from '@/services/analyticsService';
+import { assessmentService } from '@/services/assessmentService';
+import { communicationService } from '@/services/communicationService';
 import { resumeService } from '@/services/resumeService';
-import { AnalyticsSnapshot } from '@/types/domain';
+import { AnalyticsSnapshot, AssessmentBlueprint, CommunicationMessage } from '@/types/domain';
 import { formatDateTime } from '@/utils/formatters';
 
 export function DashboardPage() {
   const { user, metricsVersion } = useAuth();
   const [snapshot, setSnapshot] = useState<AnalyticsSnapshot | null>(null);
+  const [assigned, setAssigned] = useState<AssessmentBlueprint[]>([]);
+  const [inboxAlerts, setInboxAlerts] = useState<CommunicationMessage[]>([]);
+  const [unreadAlerts, setUnreadAlerts] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -24,8 +29,15 @@ export function DashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const res = await analyticsService.getSnapshot({ timeframe: 'weekly' });
+      const [res, inbox, asms] = await Promise.all([
+        analyticsService.getSnapshot({ timeframe: 'weekly' }),
+        communicationService.getStudentInbox(),
+        assessmentService.getAssignedForStudent(),
+      ]);
       setSnapshot(res);
+      setInboxAlerts(inbox.messages.slice(0, 3));
+      setUnreadAlerts(inbox.unreadCount);
+      setAssigned(asms);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load dashboard.');
     } finally {
@@ -147,20 +159,59 @@ export function DashboardPage() {
               <span className="font-mono text-[11px] uppercase tracking-wider text-copper flex items-center gap-1.5">
                 <FileText className="h-3.5 w-3.5" /> Resume Analysis Status
               </span>
-              <Badge tone="acid">Sample ATS {latestResume.overallScore}/100</Badge>
+              <Badge tone="acid">
+                {latestResume ? `Sample ATS ${latestResume.overallScore}/100` : 'Pending Upload'}
+              </Badge>
             </div>
-            <p className="text-sm font-medium text-chalk truncate">{latestResume.fileName}</p>
-            <p className="text-xs text-ash">
-              ATS Compatibility: {latestResume.atsCompatibility}% • {latestResume.missingKeywords.length} missing keywords flagged
-            </p>
-            <div className="pt-1 flex gap-2">
-              <Link to="/resume/report">
-                <Button variant="outline" size="sm">View Report</Button>
-              </Link>
-              <Link to="/resume">
-                <Button variant="ghost" size="sm">Upload New</Button>
-              </Link>
+            {latestResume ? (
+              <>
+                <p className="text-sm font-medium text-chalk truncate">{latestResume.fileName}</p>
+                <p className="text-xs text-ash">
+                  ATS Compatibility: {latestResume.atsCompatibility}% • {latestResume.missingKeywords.length} missing keywords flagged
+                </p>
+                <div className="pt-1 flex gap-2">
+                  <Link to="/resume/report">
+                    <Button variant="outline" size="sm">View Report</Button>
+                  </Link>
+                  <Link to="/resume">
+                    <Button variant="ghost" size="sm">Upload New</Button>
+                  </Link>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="text-xs text-ash">
+                  Upload a PDF or DOCX resume to unlock sample ATS scoring and administrator feedback.
+                </p>
+                <Link to="/resume">
+                  <Button variant="outline" size="sm">Upload Resume</Button>
+                </Link>
+              </>
+            )}
+          </Panel>
+
+          <Panel surface="elevated" className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-acidtext flex items-center gap-1.5">
+                <Bell className="h-3.5 w-3.5" /> Admin Feedback & Updates
+              </span>
+              {unreadAlerts > 0 && <Badge tone="copper">{unreadAlerts} Unread</Badge>}
             </div>
+            {inboxAlerts.length === 0 ? (
+              <p className="text-xs text-ash">No notifications or announcements yet.</p>
+            ) : (
+              <div className="space-y-1.5">
+                {inboxAlerts.slice(0, 2).map((alert) => (
+                  <div key={alert.id} className="rounded border border-bordergrey bg-carbon px-2.5 py-2 text-xs">
+                    <p className="font-medium text-chalk truncate">{alert.title}</p>
+                    <p className="text-ash truncate">{alert.message}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            <Link to="/notifications" className="inline-block font-mono text-xs text-acidtext hover:underline pt-0.5">
+              Open Notifications & Request Help →
+            </Link>
           </Panel>
 
           <Panel surface="elevated" className="space-y-3">
@@ -202,6 +253,30 @@ export function DashboardPage() {
       </div>
 
       {/* Recommended Tasks, Achievements & Recent Activity */}
+      {assigned.length > 0 && (
+        <Panel surface="charcoal" className="space-y-3">
+          <div className="flex items-center justify-between">
+            <SectionHeading eyebrow="Coordinator Assignments" title="Assigned Assessments Due" />
+            <Badge tone="acid">{assigned.length} Active</Badge>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {assigned.map((asm) => (
+              <div key={asm.id} className="rounded border border-bordergrey bg-carbon p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div>
+                  <p className="text-sm font-semibold text-chalk">{asm.title}</p>
+                  <p className="text-ash mt-0.5">
+                    {asm.category} • {asm.durationMinutes} min • Due {formatDateTime(asm.deadline)}
+                  </p>
+                </div>
+                <Link to={asm.moduleType === 'technical' ? '/technical' : `/aptitude/test?category=${encodeURIComponent(asm.category)}&limit=${asm.questionCount}`}>
+                  <Button variant="acid" size="sm">Start Assigned</Button>
+                </Link>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      )}
+
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <Panel className="lg:col-span-5 space-y-4">
           <SectionHeading eyebrow="Next Steps" title="Recommended Preparation" />

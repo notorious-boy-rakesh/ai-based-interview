@@ -12,7 +12,7 @@ import { Panel } from '@/components/ui/Panel';
 import { EmptyState, WorkspaceSkeleton } from '@/components/ui/States';
 import { useCountdown } from '@/hooks/useCountdown';
 import { aptitudeService } from '@/services/aptitudeService';
-import { AptitudeAttempt, AptitudeQuestion } from '@/types/domain';
+import { AptitudeAttempt, PublicAptitudeQuestion } from '@/types/domain';
 import { formatTimer } from '@/utils/formatters';
 
 export function AptitudeTestPage() {
@@ -25,10 +25,11 @@ export function AptitudeTestPage() {
   const difficulty = searchParams.get('difficulty') || 'All';
   const limit = Number(searchParams.get('limit') || 5);
 
-  const [questions, setQuestions] = useState<AptitudeQuestion[]>([]);
+  const [questions, setQuestions] = useState<PublicAptitudeQuestion[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [multiAnswers, setMultiAnswers] = useState<Record<string, number[]>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -63,6 +64,7 @@ export function AptitudeTestPage() {
           difficulty,
           questions,
           answers,
+          multiAnswers,
           timeTakenSeconds: elapsedRef.current,
           autoSubmitted,
         });
@@ -85,7 +87,7 @@ export function AptitudeTestPage() {
         setConfirmOpen(false);
       }
     },
-    [answers, bumpMetrics, category, difficulty, questions, showToast]
+    [answers, bumpMetrics, category, difficulty, multiAnswers, questions, showToast]
   );
 
   const { remaining, elapsed } = useCountdown({
@@ -166,7 +168,9 @@ export function AptitudeTestPage() {
   }
 
   const current = questions[currentIdx];
-  const answeredCount = Object.keys(answers).length;
+  const answeredCount = questions.filter((q) =>
+    q.questionType === 'multi' ? (multiAnswers[q.id]?.length || 0) > 0 : answers[q.id] !== undefined
+  ).length;
   const pct = Math.round((answeredCount / questions.length) * 100);
 
   return (
@@ -239,12 +243,28 @@ export function AptitudeTestPage() {
 
               <div className="space-y-2.5 pt-2">
                 {current.options.map((opt, idx) => {
-                  const selected = answers[current.id] === idx;
+                  const isMulti = current.questionType === 'multi';
+                  const selected = isMulti
+                    ? (multiAnswers[current.id] || []).includes(idx)
+                    : answers[current.id] === idx;
+                  const toggleOption = () => {
+                    if (isMulti) {
+                      setMultiAnswers((prev) => {
+                        const existing = prev[current.id] || [];
+                        const next = existing.includes(idx)
+                          ? existing.filter((x) => x !== idx)
+                          : [...existing, idx];
+                        return { ...prev, [current.id]: next };
+                      });
+                    } else {
+                      setAnswers((prev) => ({ ...prev, [current.id]: idx }));
+                    }
+                  };
                   return (
                     <button
                       key={opt}
                       type="button"
-                      onClick={() => setAnswers((prev) => ({ ...prev, [current.id]: idx }))}
+                      onClick={toggleOption}
                       className={`w-full text-left rounded border p-3.5 text-sm transition-colors flex items-center gap-3 ${
                         selected
                           ? 'border-acidtext bg-acid/35 dark:bg-acid/10 text-chalk'
@@ -298,13 +318,16 @@ export function AptitudeTestPage() {
           <h2 className="font-mono text-xs uppercase tracking-wider text-copper">Question Navigator</h2>
           <div className="grid grid-cols-5 gap-2">
             {questions.map((q, idx) => {
-              const isAns = answers[q.id] !== undefined;
+              const isAns =
+                q.questionType === 'multi'
+                  ? (multiAnswers[q.id]?.length || 0) > 0
+                  : answers[q.id] !== undefined;
               const isFlag = flagged[q.id];
               const isCur = idx === currentIdx;
 
               let cls = 'bg-carbon text-ash border-bordergrey';
               if (isFlag) cls = 'bg-semantic-warning/15 text-semantic-warning border-semantic-warning/50';
-              else if (isAns) cls = 'bg-acid/50 dark:bg-acid/15 text-onaccent dark:text-acid border-acidtext/40';
+              else if (isAns) cls = 'bg-acid text-onaccent border-acidtext/40 font-semibold';
 
               return (
                 <button

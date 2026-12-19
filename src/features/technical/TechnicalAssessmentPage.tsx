@@ -14,7 +14,7 @@ import { EmptyState, WorkspaceSkeleton } from '@/components/ui/States';
 import { TECHNICAL_TOPICS } from '@/data/mock/technical';
 import { useCountdown } from '@/hooks/useCountdown';
 import { TechnicalAnswerRecord, technicalService } from '@/services/technicalService';
-import { TechnicalQuestion } from '@/types/domain';
+import { PublicTechnicalQuestion } from '@/types/domain';
 import { formatTimer } from '@/utils/formatters';
 
 export function TechnicalAssessmentPage() {
@@ -24,7 +24,7 @@ export function TechnicalAssessmentPage() {
   const { bumpMetrics } = useAuth();
   const { showToast } = useToast();
 
-  const [questions, setQuestions] = useState<TechnicalQuestion[]>([]);
+  const [questions, setQuestions] = useState<PublicTechnicalQuestion[]>([]);
   const [progress, setProgress] = useState<Record<string, TechnicalAnswerRecord>>({});
   const [loading, setLoading] = useState(true);
   const [difficulty, setDifficulty] = useState('All');
@@ -64,10 +64,20 @@ export function TechnicalAssessmentPage() {
     onExpire: handleFinishTimed,
   });
 
-  const handleSelect = (q: TechnicalQuestion, optionIdx: number) => {
+  const handleSelect = (q: PublicTechnicalQuestion, optionIdx: number) => {
     if (isTimed && submitted) return;
-    const isCorrect = optionIdx === q.correctIndex;
-    const next = technicalService.recordAnswer(q.id, optionIdx, isCorrect);
+    if (q.questionType === 'multi') {
+      const existing = progress[q.id]?.selectedIndices || [];
+      const nextIndices = existing.includes(optionIdx)
+        ? existing.filter((i) => i !== optionIdx)
+        : [...existing, optionIdx];
+      if (nextIndices.length === 0) return;
+      const next = technicalService.submitAnswer(q.id, nextIndices);
+      setProgress(next);
+      bumpMetrics();
+      return;
+    }
+    const next = technicalService.submitAnswer(q.id, [optionIdx]);
     setProgress(next);
     bumpMetrics();
   };
@@ -156,8 +166,13 @@ export function TechnicalAssessmentPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {q.options.map((opt, optIdx) => {
-                      const selected = ans?.selectedIndex === optIdx;
-                      const isRight = q.correctIndex === optIdx;
+                      const selected =
+                        q.questionType === 'multi'
+                          ? Boolean(ans?.selectedIndices?.includes(optIdx))
+                          : ans?.selectedIndex === optIdx;
+                      const isRight = Boolean(
+                        ans && (ans.correctIndices?.includes(optIdx) || ans.correctIndex === optIdx)
+                      );
                       let cls = 'border-bordergrey bg-carbon text-ash hover:border-moss hover:text-chalk';
                       if (showExplanation) {
                         if (isRight) cls = 'border-semantic-success bg-semantic-success/10 text-chalk';
@@ -183,7 +198,7 @@ export function TechnicalAssessmentPage() {
                   </div>
 
                   <AnimatePresence>
-                    {showExplanation && (
+                    {showExplanation && ans?.explanation && (
                       <motion.p
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -192,7 +207,7 @@ export function TechnicalAssessmentPage() {
                         className="text-xs sm:text-sm text-ash border-l-2 border-acidtext pl-3"
                       >
                         <span className="font-mono text-acidtext text-xs uppercase mr-2 font-semibold">Explanation:</span>
-                        {q.explanation}
+                        {ans.explanation}
                       </motion.p>
                     )}
                   </AnimatePresence>

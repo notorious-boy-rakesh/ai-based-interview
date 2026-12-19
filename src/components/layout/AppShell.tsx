@@ -1,12 +1,13 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { LogOut, Menu, Moon, Shield, Sun, User, X } from 'lucide-react';
+import { Bell, LogOut, Menu, Moon, Sun, User, X } from 'lucide-react';
 import { useAuth } from '@/app/providers/AuthContext';
 import { useTheme } from '@/app/providers/ThemeContext';
 import { PageTransition } from '@/components/motion/AnimatedPrimitives';
 import { Badge } from '@/components/ui/Badge';
 import { Dropdown } from '@/components/ui/Dropdown';
 import { WorkspaceSkeleton } from '@/components/ui/States';
+import { communicationService } from '@/services/communicationService';
 import { getInitials } from '@/utils/formatters';
 
 const STUDENT_LINKS = [
@@ -21,11 +22,27 @@ const STUDENT_LINKS = [
 ];
 
 export function AppShell() {
-  const { user, isAdmin, logout } = useAuth();
+  const { user, metricsVersion, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    communicationService
+      .getStudentInbox()
+      .then((res) => {
+        if (active) setUnreadCount(res.unreadCount);
+      })
+      .catch(() => {
+        // Ignore silent badge refresh failure
+      });
+    return () => {
+      active = false;
+    };
+  }, [metricsVersion, location.pathname]);
 
   const handleLogout = () => {
     logout();
@@ -46,7 +63,7 @@ export function AppShell() {
             >
               <Menu className="h-4 w-4" />
             </button>
-            <Link to={isAdmin ? '/admin' : '/dashboard'} className="flex items-center gap-2.5 min-w-0">
+            <Link to="/dashboard" className="flex items-center gap-2.5 min-w-0">
               <span className="h-2.5 w-2.5 rounded-sm bg-acid border border-acidtext/40 rotate-45 shrink-0" aria-hidden="true" />
               <span className="font-display text-sm sm:text-base font-semibold tracking-tight truncate">
                 AI-Based Interview Preparation System
@@ -58,6 +75,19 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <Link
+              to="/notifications"
+              aria-label="Notifications & Admin Feedback"
+              className="relative rounded border border-bordergrey bg-elevated p-2 text-ash hover:text-chalk hover:border-acidtext/50 transition-colors"
+            >
+              <Bell className="h-4 w-4" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 h-4 min-w-[16px] px-1 rounded-full bg-copper text-onaccent font-mono text-[10px] font-bold flex items-center justify-center">
+                  {unreadCount}
+                </span>
+              )}
+            </Link>
+
             <button
               type="button"
               onClick={toggleTheme}
@@ -66,15 +96,6 @@ export function AppShell() {
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-
-            {isAdmin && (
-              <Link
-                to="/admin"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded border border-acidtext/30 bg-acid/45 dark:bg-acid/10 px-2.5 py-1 font-mono text-xs text-acidtext hover:bg-acid/70 dark:hover:bg-acid/20"
-              >
-                <Shield className="h-3.5 w-3.5" /> Admin Console
-              </Link>
-            )}
 
             <Dropdown
               trigger={
@@ -99,20 +120,23 @@ export function AppShell() {
               </div>
               <button
                 type="button"
+                onClick={() => navigate('/notifications')}
+                className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2 text-xs text-chalk hover:bg-charcoal"
+              >
+                <span className="flex items-center gap-2.5">
+                  <Bell className="h-3.5 w-3.5 text-ash" /> Notifications & Inbox
+                </span>
+                {unreadCount > 0 && (
+                  <span className="font-mono text-[10px] font-bold text-copper">{unreadCount}</span>
+                )}
+              </button>
+              <button
+                type="button"
                 onClick={() => navigate('/profile')}
                 className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-chalk hover:bg-charcoal"
               >
                 <User className="h-3.5 w-3.5 text-ash" /> Profile & Settings
               </button>
-              {isAdmin && (
-                <button
-                  type="button"
-                  onClick={() => navigate('/admin')}
-                  className="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs text-acidtext hover:bg-charcoal"
-                >
-                  <Shield className="h-3.5 w-3.5" /> Admin Console
-                </button>
-              )}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -189,6 +213,23 @@ export function AppShell() {
                 ))}
                 <li>
                   <NavLink
+                    to="/notifications"
+                    onClick={() => setDrawerOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between gap-3 px-3 py-2.5 rounded text-sm transition-colors ${
+                        isActive ? 'bg-carbon text-acidtext border border-bordergrey font-medium' : 'text-ash hover:text-chalk'
+                      }`
+                    }
+                  >
+                    <span className="flex items-center gap-3">
+                      <span className="font-mono text-xs text-copper">09</span>
+                      <span>Notifications & Inbox</span>
+                    </span>
+                    {unreadCount > 0 && <Badge tone="copper">{unreadCount}</Badge>}
+                  </NavLink>
+                </li>
+                <li>
+                  <NavLink
                     to="/profile"
                     onClick={() => setDrawerOpen(false)}
                     className={({ isActive }) =>
@@ -197,26 +238,10 @@ export function AppShell() {
                       }`
                     }
                   >
-                    <span className="font-mono text-xs text-copper">09</span>
+                    <span className="font-mono text-xs text-copper">10</span>
                     <span>Profile & Settings</span>
                   </NavLink>
                 </li>
-                {isAdmin && (
-                  <li>
-                    <NavLink
-                      to="/admin"
-                      onClick={() => setDrawerOpen(false)}
-                      className={({ isActive }) =>
-                        `flex items-center gap-3 px-3 py-2.5 rounded text-sm transition-colors ${
-                          isActive ? 'bg-carbon text-acidtext border border-bordergrey font-medium' : 'text-copper hover:text-chalk'
-                        }`
-                      }
-                    >
-                      <span className="font-mono text-xs">10</span>
-                      <span>Admin Console</span>
-                    </NavLink>
-                  </li>
-                )}
               </ul>
             </div>
             <p className="font-mono text-[10px] text-ash pt-4 border-t border-bordergrey">

@@ -260,7 +260,7 @@ export function LandingPage() {
               </div>
 
               <div className="relative h-[340px] sm:h-[430px] lg:h-[490px] rounded-md border border-bordergrey bg-charcoal/55 overflow-hidden">
-                <ThreeSceneBoundary fallbackLabel="3D Architectural Monument">
+                <ThreeSceneBoundary fallbackLabel="3D Neural Brain and Concept Orbits">
                   <Suspense fallback={<Skeleton className="h-full w-full" />}>
                     <HeroSculptureCanvas mode={sculptureMode} />
                   </Suspense>
@@ -270,10 +270,10 @@ export function LandingPage() {
                 <div className="hidden sm:block absolute top-4 left-4 z-10 w-52">
                   <TiltSurface intensity={10} className="rounded border border-bordergrey bg-elevated/95 dark:bg-carbon/90 backdrop-blur-sm p-3 shadow-sm">
                     <p className="font-mono text-[10px] uppercase tracking-wider text-copper">
-                      Interactive Stage
+                      Neural Orbit Stage
                     </p>
                     <p className="font-display text-sm font-semibold text-chalk mt-0.5">
-                      Drag sculpture to orbit
+                      Drag brain to orbit
                     </p>
                     <p className="font-mono text-[10px] text-ash mt-1">
                       Mode: <span className="text-acidtext uppercase font-semibold">{sculptureMode}</span>

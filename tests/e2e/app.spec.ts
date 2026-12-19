@@ -35,6 +35,10 @@ test.describe('AI-Based Interview Preparation System E2E', () => {
     await expect(page).toHaveURL(/\/dashboard/);
     await expect(page.getByText(/Welcome back, Kavya/i)).toBeVisible();
 
+    // Ensure student cannot enter Admin routes
+    await page.goto('/admin');
+    await expect(page).toHaveURL(/\/dashboard/);
+
     // 4. Aptitude Prep & Test
     await page.goto('/aptitude');
     await page.getByRole('button', { name: /Start Practice Assessment/i }).click();
@@ -86,7 +90,13 @@ test.describe('AI-Based Interview Preparation System E2E', () => {
     await expect(page).toHaveURL(/\/interview\/report/);
     await expect(page.getByText(/Question-Wise Feedback/i)).toBeVisible();
 
-    // 10. Analytics & Profile
+    // 10. Student Notifications & Feedback Request -> Analytics & Profile
+    await page.goto('/notifications');
+    await page.getByLabel('Subject').fill('Mock Panel Prep Question');
+    await page.getByPlaceholder(/Describe your question/i).fill('Please review my resume and aptitude pacing.');
+    await page.getByRole('button', { name: /Send Request to Admin/i }).click();
+    await expect(page.getByText('Mock Panel Prep Question')).toBeVisible();
+
     await page.goto('/analytics');
     await expect(page.getByText(/Performance & Readiness Analytics/i)).toBeVisible();
     await page.goto('/profile');
@@ -97,13 +107,94 @@ test.describe('AI-Based Interview Preparation System E2E', () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test('admin login and CRUD console verification', async ({ page }) => {
+  test('closed-loop Student -> Admin -> Student synchronization across Resume, Question Bank, and Communication', async ({ page }) => {
+    // 1. Admin logs in and inspects Student -> Resume Reviews -> Question Bank -> Communication
     await page.goto('/login');
     await page.getByText(/Admin Demo/i).click();
     await page.getByRole('button', { name: /Sign In to Workspace/i }).click();
     await expect(page).toHaveURL(/\/admin/);
     await expect(page.getByText('Administration & Content Console')).toBeVisible();
-    await expect(page.getByText('Aarav Sharma')).toBeVisible();
+    await expect(page.getByText('Aarav Sharma').first()).toBeVisible();
+
+    // Role isolation: admin visiting student /dashboard is redirected back to /admin
+    await page.goto('/dashboard');
+    await expect(page).toHaveURL(/\/admin/);
+
+    // Check Student 360 Detail page
+    await page.goto('/admin/students/usr-stu-01');
+    await expect(page.getByText(/Candidate 360° Record/i)).toBeVisible();
+
+    // Submit Resume Feedback for Aarav
+    await page.goto('/admin/resumes');
+    await page.getByRole('button', { name: /Inspect & Review/i }).first().click();
+    await page.getByPlaceholder(/Enter specific resume feedback/i).fill('E2E Verified: Add latency numbers to Project 1.');
+    await page.getByRole('button', { name: /Submit Feedback & Notify/i }).click();
+    await expect(page.getByText(/Resume Review \(Feedback Sent\)/i)).toBeVisible();
+
+    // Broadcast announcement in Communication Center
+    await page.goto('/admin/communication');
+    await page.getByLabel('Subject / Title').fill('Placement Drive Schedule Updated');
+    await page.getByPlaceholder(/Write announcement/i).fill('System Design panel begins Friday 10 AM.');
+    await page.getByRole('button', { name: /Dispatch Communication/i }).click();
+    await expect(page.getByText('Placement Drive Schedule Updated').first()).toBeVisible();
+
+    // Check Action Center, Engagement Intelligence, Batches, Assessments, Interviews & Reports
+    await page.goto('/admin/actions');
+    await expect(page.getByText('Admin Action Center')).toBeVisible();
+    await page.goto('/admin/engagement');
+    await expect(page.getByText('Student Engagement Intelligence')).toBeVisible();
+    await page.goto('/admin/batches');
+    await expect(page.getByText('2026 CSE Core')).toBeVisible();
+    await page.goto('/admin/assessments');
+    await expect(page.getByText(/Assessment Builder/i)).toBeVisible();
+    await page.goto('/admin/interviews');
+    await expect(page.getByText(/Mock Interview Templates/i)).toBeVisible();
+    await page.goto('/admin/reports');
+    await expect(page.getByText(/Report Category/i)).toBeVisible();
+    await page.goto('/admin/settings');
+    await expect(page.getByText(/Platform Settings/i)).toBeVisible();
+
+    // Check Theme Toggle inside Admin Portal
+    await page.getByRole('button', { name: /Switch to dark theme/i }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await page.getByRole('button', { name: /Switch to light theme/i }).click();
+
+    // Sign out Admin and sign in Student to verify received notifications
+    await page.getByRole('button', { name: /Priya Nair/i }).click();
+    await page.getByRole('button', { name: /Sign Out/i }).click();
+    await expect(page).toHaveURL(/\/login/);
+
+    await page.getByText(/Student Demo/i).click();
+    await page.getByRole('button', { name: /Sign In to Workspace/i }).click();
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    await page.goto('/notifications');
+    await expect(page.getByText(/Placement Drive Schedule Updated/i).first()).toBeVisible();
+    await expect(page.getByText(/Add latency numbers to Project 1/i).first()).toBeVisible();
+  });
+
+  test('landing page 3D brain and revolving concepts in light and dark modes', async ({ page }) => {
+    const consoleErrors: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
+    });
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+
+    const stage = page.getByLabel('Interactive 3D neural brain with revolving preparation concepts');
+    await expect(stage).toBeVisible();
+    await expect(page.getByText('DSA & Coding').first()).toBeVisible();
+    await expect(page.getByText('SQL Queries').first()).toBeVisible();
+    await expect(page.getByText('AI Interview').first()).toBeVisible();
+
+    await page.getByRole('button', { name: /Switch to dark theme/i }).click();
+    await expect(page.locator('html')).toHaveClass(/dark/);
+    await expect(stage).toBeVisible();
+    await expect(page.getByText('DSA & Coding').first()).toBeVisible();
+    await expect(page.getByText('Resume ATS').first()).toBeVisible();
+
+    expect(consoleErrors).toEqual([]);
   });
 
   test('responsive check across mobile, tablet, and desktop viewports', async ({ page }) => {

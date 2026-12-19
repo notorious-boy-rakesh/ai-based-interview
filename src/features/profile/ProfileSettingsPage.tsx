@@ -110,7 +110,7 @@ export function ProfileSettingsPage() {
   };
 
   return (
-    <StaggerGroup className="max-w-4xl space-y-8">
+    <StaggerGroup className="space-y-8">
       <EditorialReveal className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading
           eyebrow="Module 09 / Account"

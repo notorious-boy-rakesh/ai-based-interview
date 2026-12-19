@@ -11,27 +11,48 @@ function ArchitecturalFallback({ label }: { label: string }) {
       className="relative h-full w-full flex items-center justify-center rounded-md border border-bordergrey bg-charcoal overflow-hidden"
       aria-label={label}
     >
-      <svg viewBox="0 0 320 320" className="w-64 h-64 opacity-95" aria-hidden="true">
+      <svg viewBox="0 0 320 320" className="w-72 h-72 opacity-95" aria-hidden="true">
         {isLight ? (
           <>
+            <line x1="160" y1="36" x2="160" y2="284" stroke="#385012" strokeWidth="1.5" strokeDasharray="4 4" />
+            <ellipse cx="160" cy="160" rx="124" ry="44" transform="rotate(-24 160 160)" fill="none" stroke="#385012" strokeWidth="2.5" />
+            <ellipse cx="160" cy="160" rx="116" ry="38" transform="rotate(28 160 160)" fill="none" stroke="#C46C45" strokeWidth="2" />
             <path
-              d="M160 56 C214 56 264 96 258 158 C252 220 205 262 152 256 C96 250 60 208 66 150 C72 94 108 56 160 56 Z"
-              fill="#DDF477"
-              stroke="#385012"
-              strokeWidth="1.5"
+              d="M158 92 C126 92 104 114 104 146 C104 176 122 198 150 202 L158 214 L158 92 Z"
+              fill="#E2988F"
+              stroke="#B35B54"
+              strokeWidth="2"
             />
-            <ellipse cx="160" cy="160" rx="112" ry="40" transform="rotate(-22 160 160)" fill="none" stroke="#C9E5B6" strokeWidth="10" />
-            <circle cx="238" cy="108" r="18" fill="#F5C8AE" />
-            <circle cx="88" cy="212" r="14" fill="#F5DDAA" />
+            <path
+              d="M162 92 C194 92 216 114 216 146 C216 176 198 198 170 202 L162 214 L162 92 Z"
+              fill="#E2988F"
+              stroke="#B35B54"
+              strokeWidth="2"
+            />
+            <circle cx="256" cy="116" r="8" fill="#385012" />
+            <circle cx="64" cy="204" r="8" fill="#C46C45" />
+            <circle cx="246" cy="210" r="7" fill="#4E5846" />
           </>
         ) : (
           <>
-            <circle cx="160" cy="160" r="115" fill="none" stroke="#373D36" strokeWidth="1" strokeDasharray="4 6" />
-            <ellipse cx="160" cy="160" rx="108" ry="42" transform="rotate(-24 160 160)" fill="none" stroke="#C77B55" strokeWidth="2" />
-            <ellipse cx="160" cy="160" rx="92" ry="34" transform="rotate(32 160 160)" fill="none" stroke="#D5F36A" strokeWidth="1.5" strokeOpacity="0.8" />
-            <polygon points="160,82 222,160 160,238 98,160" fill="#292D28" stroke="#D5F36A" strokeWidth="1.5" />
-            <circle cx="242" cy="116" r="5" fill="#D5F36A" />
-            <circle cx="84" cy="202" r="4" fill="#C77B55" />
+            <line x1="160" y1="36" x2="160" y2="284" stroke="#C77B55" strokeWidth="1.5" strokeDasharray="4 4" />
+            <ellipse cx="160" cy="160" rx="124" ry="44" transform="rotate(-24 160 160)" fill="none" stroke="#D5F36A" strokeWidth="2.2" />
+            <ellipse cx="160" cy="160" rx="116" ry="38" transform="rotate(28 160 160)" fill="none" stroke="#C77B55" strokeWidth="2" />
+            <path
+              d="M158 92 C126 92 104 114 104 146 C104 176 122 198 150 202 L158 214 L158 92 Z"
+              fill="#DF948B"
+              stroke="#F2BEB5"
+              strokeWidth="2"
+            />
+            <path
+              d="M162 92 C194 92 216 114 216 146 C216 176 198 198 170 202 L162 214 L162 92 Z"
+              fill="#DF948B"
+              stroke="#F2BEB5"
+              strokeWidth="2"
+            />
+            <circle cx="256" cy="116" r="8" fill="#D5F36A" />
+            <circle cx="64" cy="204" r="8" fill="#C77B55" />
+            <circle cx="246" cy="210" r="7" fill="#EAE7DE" />
           </>
         )}
       </svg>

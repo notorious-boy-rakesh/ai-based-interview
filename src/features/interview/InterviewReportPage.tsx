@@ -123,6 +123,17 @@ export function InterviewReportPage() {
         </Panel>
       </div>
 
+      {report.adminSupplementaryFeedback && (
+        <Panel surface="elevated" className="space-y-1.5 border-acidtext/40">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-acidtext">
+            Admin Supplementary Feedback {report.evaluatedByAdmin ? `• ${report.evaluatedByAdmin}` : ''}
+          </p>
+          <p className="text-xs sm:text-sm text-chalk leading-relaxed">
+            {report.adminSupplementaryFeedback}
+          </p>
+        </Panel>
+      )}
+
       <Panel className="space-y-4">
         <h2 className="font-display text-lg font-semibold text-chalk">Question-Wise Feedback</h2>
         {report.questionFeedback.map((qf, idx) => (

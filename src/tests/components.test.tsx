@@ -6,6 +6,7 @@ import { AuthProvider } from '@/app/providers/AuthContext';
 import { ToastProvider } from '@/app/providers/ToastContext';
 import { AdminRoute } from '@/app/router/AdminRoute';
 import { ProtectedRoute } from '@/app/router/ProtectedRoute';
+import { StudentRoute } from '@/app/router/StudentRoute';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Modal } from '@/components/ui/Modal';
@@ -95,13 +96,16 @@ describe('Component & Navigation Integration', () => {
     expect(screen.getByText(/Email is required/i)).toBeInTheDocument();
   });
 
-  it('enforces ProtectedRoute and AdminRoute guards', () => {
-    render(
+  it('enforces ProtectedRoute, StudentRoute, AdminRoute, and session expiration guards', () => {
+    const { unmount } = render(
       <Providers initialEntries={['/admin']}>
         <Routes>
           <Route path="/login" element={<div>Auth Gate</div>} />
           <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<div>Dashboard</div>} />
+            <Route path="/protected" element={<div>Protected</div>} />
+          </Route>
+          <Route element={<StudentRoute />}>
+            <Route path="/dashboard" element={<div>Student Portal</div>} />
           </Route>
           <Route element={<AdminRoute />}>
             <Route path="/admin" element={<div>Admin Console</div>} />
@@ -110,6 +114,29 @@ describe('Component & Navigation Integration', () => {
       </Providers>
     );
 
+    expect(screen.getByText('Auth Gate')).toBeInTheDocument();
+    unmount();
+
+    // Expired demo session automatically clears and redirects to Auth Gate
+    storage.set('auth_session', {
+      user: { id: 'usr-stu-01', role: 'student', fullName: 'Aarav', email: 'a@b.c' },
+      token: 'expired-tok',
+      isDemoAuth: true,
+      rememberMe: false,
+      authenticatedAt: '2020-01-01T00:00:00Z',
+      expiresAt: '2020-01-02T00:00:00Z',
+    });
+
+    render(
+      <Providers initialEntries={['/dashboard']}>
+        <Routes>
+          <Route path="/login" element={<div>Auth Gate</div>} />
+          <Route element={<StudentRoute />}>
+            <Route path="/dashboard" element={<div>Student Portal</div>} />
+          </Route>
+        </Routes>
+      </Providers>
+    );
     expect(screen.getByText('Auth Gate')).toBeInTheDocument();
   });
 });

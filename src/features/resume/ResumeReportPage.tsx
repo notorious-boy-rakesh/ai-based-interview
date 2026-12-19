@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, CheckCircle2, Download } from 'lucide-react';
+import { useAuth } from '@/app/providers/AuthContext';
 import { useToast } from '@/app/providers/ToastContext';
 import {
   AnimatedCounter,
@@ -10,16 +11,29 @@ import {
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Panel } from '@/components/ui/Panel';
-import { SimulationNotice } from '@/components/ui/States';
+import { EmptyState, SimulationNotice } from '@/components/ui/States';
 import { resumeService } from '@/services/resumeService';
 import { ResumeReport } from '@/types/domain';
 import { formatDateTime } from '@/utils/formatters';
 
 export function ResumeReportPage() {
   const location = useLocation();
+  const { user } = useAuth();
   const { showToast } = useToast();
-  const report: ResumeReport =
+  const report: ResumeReport | null =
     (location.state as { report?: ResumeReport } | null)?.report || resumeService.getLatestReport();
+  const adminFeedback = resumeService.getStudentFeedback(user?.id);
+
+  if (!report) {
+    return (
+      <EmptyState
+        title="No Resume Report Available Yet"
+        description="Upload a PDF or DOCX resume to generate an editorial sample report."
+        actionLabel="Upload Resume"
+        onAction={() => window.location.assign('/resume')}
+      />
+    );
+  }
 
   const handleDownload = () => {
     const content = [
@@ -63,6 +77,17 @@ export function ResumeReportPage() {
         label="Simulated Sample Analysis"
         message="All scores, keyword extractions, and section reviews below are frontend sample diagnostics."
       />
+
+      {adminFeedback.length > 0 && (
+        <Panel surface="elevated" className="space-y-2 border-acidtext/40">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-acidtext">
+            Latest Administrator Review ({adminFeedback[0].status})
+          </p>
+          <p className="text-xs sm:text-sm text-chalk leading-relaxed">
+            {adminFeedback[0].overallFeedback}
+          </p>
+        </Panel>
+      )}
 
       {/* Editorial Publication Header */}
       <EditorialReveal>

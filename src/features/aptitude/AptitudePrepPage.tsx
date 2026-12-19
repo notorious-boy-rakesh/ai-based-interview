@@ -15,7 +15,8 @@ import { Panel, SectionHeading } from '@/components/ui/Panel';
 import { Select } from '@/components/ui/Select';
 import { ErrorState, WorkspaceSkeleton } from '@/components/ui/States';
 import { aptitudeService } from '@/services/aptitudeService';
-import { AptitudeAttempt, AptitudeQuestion } from '@/types/domain';
+import { assessmentService } from '@/services/assessmentService';
+import { AptitudeAttempt, AssessmentBlueprint, PublicAptitudeQuestion } from '@/types/domain';
 import { formatDateTime, formatTimer } from '@/utils/formatters';
 
 interface OverviewState {
@@ -25,8 +26,9 @@ interface OverviewState {
     estimatedMinutes: number;
     subtopics: string[];
   }>;
-  questions: AptitudeQuestion[];
+  questions: PublicAptitudeQuestion[];
   attempts: AptitudeAttempt[];
+  assigned: AssessmentBlueprint[];
 }
 
 export function AptitudePrepPage() {
@@ -43,8 +45,11 @@ export function AptitudePrepPage() {
     setLoading(true);
     setError('');
     try {
-      const res = await aptitudeService.getOverview();
-      setData(res);
+      const [res, assigned] = await Promise.all([
+        aptitudeService.getOverview(),
+        assessmentService.getAssignedForStudent(),
+      ]);
+      setData({ ...res, assigned: assigned.filter((a) => a.moduleType !== 'technical') });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load aptitude preparation.');
     } finally {
@@ -79,6 +84,40 @@ export function AptitudePrepPage() {
           subtitle="Select a topic category, difficulty, and question count to begin a timed placement assessment."
         />
       </EditorialReveal>
+
+      {data.assigned.length > 0 && (
+        <Panel surface="charcoal" className="space-y-3">
+          <p className="font-mono text-xs uppercase tracking-wider text-copper">
+            Assigned Timed Assessments ({data.assigned.length})
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {data.assigned.map((asm) => (
+              <div key={asm.id} className="rounded border border-bordergrey bg-carbon p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div>
+                  <p className="font-semibold text-chalk text-sm">{asm.title}</p>
+                  <p className="text-ash mt-0.5">
+                    {asm.category} • {asm.questionCount} Qs • {asm.durationMinutes} min • Due {formatDateTime(asm.deadline)}
+                  </p>
+                </div>
+                <Button
+                  variant="acid"
+                  size="sm"
+                  onClick={() => {
+                    const params = new URLSearchParams({
+                      category: asm.category,
+                      difficulty: 'All',
+                      limit: String(asm.questionCount),
+                    });
+                    navigate(`/aptitude/test?${params.toString()}`);
+                  }}
+                >
+                  Launch
+                </Button>
+              </div>
+            ))}
+          </div>
+        </Panel>
+      )}
 
       {/* Topic Category Selection Grid */}
       <StaggerGroup className="grid grid-cols-1 md:grid-cols-2 gap-4">

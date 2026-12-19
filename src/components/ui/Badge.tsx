@@ -4,7 +4,7 @@ export type BadgeTone = 'neutral' | 'acid' | 'copper' | 'moss' | 'success' | 'wa
 
 const TONE_MAP: Record<BadgeTone, string> = {
   neutral: 'bg-elevated text-ash border-bordergrey',
-  acid: 'bg-acid/75 dark:bg-acid/12 text-onaccent dark:text-acid border-acidtext/30 dark:border-acid/40',
+  acid: 'bg-acid text-onaccent border-acidtext/30 dark:border-acid font-semibold',
   copper: 'bg-peach/70 dark:bg-copper/15 text-onaccent dark:text-copper border-copper/35',
   moss: 'bg-softgreen/80 dark:bg-moss/25 text-onaccent dark:text-chalk border-bordergrey dark:border-moss',
   success: 'bg-softgreen/75 dark:bg-semantic-success/15 text-semantic-success border-semantic-success/40',
